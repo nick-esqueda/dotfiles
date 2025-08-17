@@ -209,5 +209,6 @@
   },
   "playwright.reuseBrowser": true,
   "playwright.pickLocatorCopyToClipboard": true,
+  "security.workspace.trust.untrustedFiles": "open",
   // "javascript.updateImportsOnFileMove.enabled": "always"
 }
