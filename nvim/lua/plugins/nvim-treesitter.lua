@@ -1,5 +1,8 @@
 -- Configuration guide/info: https://www.youtube.com/watch?v=MpnjYb-t12A
 -- Docs: https://github.com/nvim-treesitter/nvim-treesitter?tab=readme-ov-file
+-- NOTE: this is the `main` branch rewrite of nvim-treesitter. The old
+-- `require('nvim-treesitter.configs').setup {}` API no longer exists.
+-- Requires the `tree-sitter` CLI and a C compiler to build parsers.
 
 vim.wo.foldmethod = 'expr'
 vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
@@ -7,36 +10,26 @@ vim.opt.foldlevel = 99
 return {
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false, -- this plugin does not support lazy-loading
     build = ":TSUpdate",
     config = function()
-        require'nvim-treesitter.configs'.setup {
-          -- A list of parser names, or "all" (the listed parsers MUST always be installed)
-          ensure_installed = { "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline" },
+        -- A list of parser names to install (no-op if already installed)
+        require('nvim-treesitter').install { "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline" }
 
-          -- Automatically install missing parsers when entering buffer
-          -- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-          auto_install = false,
-
-          highlight = {
-            enable = true,
-
-            -- Or use a function for more flexibility, e.g. to disable slow treesitter highlight for large files
-            disable = function(lang, buf)
-                local max_filesize = 100 * 1024 -- 100 KB
-                local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
-                if ok and stats and stats.size > max_filesize then
-                    return true
-                end
-            end,
-
-            -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-            -- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-            -- Using this option may slow down your editor, and you may see some duplicate highlights.
-            -- Instead of true it can also be a list of languages
-            additional_vim_regex_highlighting = false,
-          },
-        }
+        -- Highlighting is provided by Neovim itself; start it for any filetype with an installed parser
+        vim.api.nvim_create_autocmd('FileType', {
+          callback = function(args)
+            -- disable slow treesitter highlight for large files
+            local max_filesize = 100 * 1024 -- 100 KB
+            local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(args.buf))
+            if ok and stats and stats.size > max_filesize then
+                return
+            end
+            -- pcall: silently skip filetypes that have no parser installed
+            pcall(vim.treesitter.start, args.buf)
+          end,
+        })
     end,
   }
 }
-

@@ -1,6 +1,6 @@
 return {
   'nvim-telescope/telescope.nvim',
-  branch = '0.1.x',
+  version = '*', -- latest release (the old 0.1.x branch is incompatible with nvim 0.12 / nvim-treesitter main)
   dependencies = { 'nvim-lua/plenary.nvim' },
   config = function()
     local builtin = require('telescope.builtin')
