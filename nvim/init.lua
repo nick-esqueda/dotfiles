@@ -20,8 +20,8 @@ keymap("n", "<C-d>", "<C-d>zz")
 keymap("n", "<C-u>", "<C-u>zz")
 
 -- BUFFER MANAGEMENT KEYMAPS
-keymap("n", "H", ":bprevious<CR>")
-keymap("n", "L", ":bnext<CR>")
+keymap("n", "H", ":BufferLineCyclePrev<CR>") -- cycle in bufferline display order
+keymap("n", "L", ":BufferLineCycleNext<CR>") -- cycle in bufferline display order
 keymap("n", "<Leader>di", ":bdelete<CR>")
 
 -- WINDOW KEYMAPS
